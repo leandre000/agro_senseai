@@ -47,6 +47,7 @@ import {
 } from "recharts"
 import { motion, AnimatePresence } from "framer-motion"
 import { AgriculturalLoader } from "@/components/agricultural-loader"
+import { useRouter } from "next/navigation"
 
 // Sample data
 const soilData = [
@@ -84,6 +85,8 @@ const weatherData = [
 export default function Dashboard() {
   const [isLoading, setIsLoading] = useState(true)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [showNotifications, setShowNotifications] = useState(false)
+  const router = useRouter()
 
   useEffect(() => {
     // Simulate loading time
@@ -150,6 +153,82 @@ export default function Dashboard() {
         )}
       </AnimatePresence>
 
+      {/* Notification Drawer */}
+      <AnimatePresence>
+        {showNotifications && (
+          <motion.div
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            className="fixed top-0 right-0 h-full w-full sm:w-1/2 bg-white/90 shadow-2xl z-50 flex flex-col"
+            style={{ backdropFilter: 'blur(8px)' }}
+          >
+            <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-white/80">
+              <h2 className="text-xl font-bold text-gray-900">Notifications</h2>
+              <Button variant="ghost" size="sm" onClick={() => setShowNotifications(false)}>
+                <X className="w-5 h-5" />
+              </Button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6 space-y-8">
+              {/* Today */}
+              <div>
+                <h3 className="text-lg font-semibold text-gray-800 mb-4">Today</h3>
+                <div className="space-y-4">
+                  <div className="flex items-start space-x-3 p-4 rounded-lg transition-colors duration-200 cursor-pointer hover:bg-orange-100/70 group">
+                    <div className="w-3 h-3 bg-orange-500 rounded-full mt-2"></div>
+                    <div>
+                      <p className="text-base font-semibold group-hover:text-orange-700">Low Nitrogen Detected</p>
+                      <p className="text-sm text-gray-600">Field A - 2 hours ago</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-3 p-4 rounded-lg transition-colors duration-200 cursor-pointer hover:bg-blue-100/70 group">
+                    <div className="w-3 h-3 bg-blue-500 rounded-full mt-2"></div>
+                    <div>
+                      <p className="text-base font-semibold group-hover:text-blue-700">Rain Expected</p>
+                      <p className="text-sm text-gray-600">Tomorrow - 15mm</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {/* Yesterday */}
+              <div>
+                <h3 className="text-lg font-semibold text-gray-800 mb-4">Yesterday</h3>
+                <div className="space-y-4">
+                  <div className="flex items-start space-x-3 p-4 rounded-lg transition-colors duration-200 cursor-pointer hover:bg-green-100/70 group">
+                    <div className="w-3 h-3 bg-green-500 rounded-full mt-2"></div>
+                    <div>
+                      <p className="text-base font-semibold group-hover:text-green-700">Optimal Planting Time</p>
+                      <p className="text-sm text-gray-600">Field B - 1 day ago</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {/* Earlier */}
+              <div>
+                <h3 className="text-lg font-semibold text-gray-800 mb-4">Earlier</h3>
+                <div className="space-y-4">
+                  <div className="flex items-start space-x-3 p-4 rounded-lg transition-colors duration-200 cursor-pointer hover:bg-red-100/70 group">
+                    <div className="w-3 h-3 bg-red-500 rounded-full mt-2"></div>
+                    <div>
+                      <p className="text-base font-semibold group-hover:text-red-700">Pest Alert: Aphids Detected</p>
+                      <p className="text-sm text-gray-600">Field C - 3 days ago</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-3 p-4 rounded-lg transition-colors duration-200 cursor-pointer hover:bg-yellow-100/70 group">
+                    <div className="w-3 h-3 bg-yellow-500 rounded-full mt-2"></div>
+                    <div>
+                      <p className="text-base font-semibold group-hover:text-yellow-700">Fertilizer Application Reminder</p>
+                      <p className="text-sm text-gray-600">Field D - 5 days ago</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Main Content */}
       <div className="lg:ml-0">
         {/* Header */}
@@ -175,13 +254,21 @@ export default function Dashboard() {
               </div>
 
               <div className="flex items-center space-x-4">
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" onClick={() => setShowNotifications(true)}>
                   <Bell className="w-5 h-5" />
                 </Button>
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" onClick={() => router.push('/profile')}>
                   <User className="w-5 h-5" />
                 </Button>
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" onClick={() => {
+                  // Clear auth tokens (if any)
+                  if (typeof window !== 'undefined') {
+                    localStorage.removeItem('token')
+                    localStorage.removeItem('user')
+                  }
+                  // Optionally show a toast here
+                  router.push('/auth/login')
+                }}>
                   <LogOut className="w-5 h-5" />
                 </Button>
               </div>
@@ -372,7 +459,7 @@ export default function Dashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
                   >
-                    <Card>
+                    <Card className="h-full">
                       <CardHeader>
                         <CardTitle className="flex items-center">
                           <Camera className="w-5 h-5 mr-2 text-purple-600" />
@@ -419,7 +506,7 @@ export default function Dashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
                   >
-                    <Card>
+                    <Card className="h-full">
                       <CardHeader>
                         <CardTitle className="flex items-center">
                           <AlertTriangle className="w-5 h-5 mr-2 text-orange-600" />
@@ -458,7 +545,7 @@ export default function Dashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.6 }}
                   >
-                    <Card>
+                    <Card className="h-full">
                       <CardHeader>
                         <CardTitle>Quick Actions</CardTitle>
                       </CardHeader>

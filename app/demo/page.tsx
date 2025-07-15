@@ -861,8 +861,8 @@ export default function DemoPage() {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="text-center mt-16"
         >
-          <Card className="bg-gradient-to-r from-green-500/20 to-emerald-500/20 border-green-500/30 max-w-2xl mx-auto">
-            <CardContent className="p-8">
+          <Card className="bg-gradient-to-r from-green-500/20 to-emerald-500/20 border-green-500/30 max-w-2xl mx-auto bg-transparent">
+            <CardContent className="p-8 bg-transparent">
               <h3 className="text-2xl font-bold text-white mb-4">Ready to Transform Your Farm?</h3>
               <p className="text-white/70 mb-6">
                 Experience the full power of AgroSenseAI with real sensors, comprehensive analytics, and personalized

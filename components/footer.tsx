@@ -95,7 +95,7 @@ export function Footer() {
               </div>
               <div className="flex items-center space-x-2 text-white/70 text-sm">
                 <MapPin className="w-4 h-4" />
-                <span>Nairobi, Kenya</span>
+                <span>Kigali,Rwanda</span>
               </div>
             </div>
 
